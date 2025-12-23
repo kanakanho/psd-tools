@@ -180,3 +180,7 @@ CLAUDE.local.md
 
 # Project-specific
 tmp/
+
+# TypeScript/Node.js
+ts-psd-tools/node_modules/
+ts-psd-tools/dist/
