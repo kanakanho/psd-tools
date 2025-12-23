@@ -21,6 +21,17 @@
 
 // High-level API
 export { PSDImage, type PSDInfo } from './api/PSDImage.js';
+export {
+  Layer,
+  PixelLayer,
+  Group,
+  TypeLayer,
+  ShapeLayer,
+  SmartObjectLayer,
+  AdjustmentLayer,
+  FillLayer,
+  type LayerRecord,
+} from './api/Layer.js';
 
 // Low-level structures (for advanced users)
 export { PSD } from './psd/PSD.js';

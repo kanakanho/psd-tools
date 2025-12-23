@@ -8,15 +8,19 @@ TypeScript/Node.js library for reading and manipulating Adobe Photoshop PSD file
 
 * ✅ Read PSD/PSB file structure
 * ✅ Parse file header (dimensions, color mode, bit depth)
+* ✅ Layer classes and properties (name, visibility, opacity, blend mode)
+* ✅ Layer types (PixelLayer, Group, TypeLayer, ShapeLayer, etc.)
+* ✅ Layer positioning and sizing
+* ✅ Group/folder layers with children
 * ✅ ESM-first architecture
 * ✅ Full TypeScript support with type definitions
 * ✅ Binary data parsing utilities
 
 ### In Development
 
-* 🚧 Layer and mask information parsing
+* 🚧 Layer and mask information parsing from PSD files
 * 🚧 Image resources parsing
-* 🚧 Layer tree reconstruction
+* 🚧 Layer tree reconstruction from PSD structure
 * 🚧 Tagged blocks system
 * 🚧 Channel data access
 
@@ -53,6 +57,50 @@ console.log(`Channels: ${psd.channels}`);
 // Get all info at once
 const info = psd.info();
 console.log(info);
+```
+
+### Working with Layers
+
+```typescript
+import { Layer, PixelLayer, Group } from '@psd-tools/core';
+
+// Create and manipulate layers
+const layer = new PixelLayer({
+  name: 'My Layer',
+  left: 10,
+  top: 20,
+  right: 510,
+  bottom: 320,
+  opacity: 255,
+  blendMode: BlendMode.NORMAL,
+  flags: { visible: true },
+});
+
+// Access layer properties
+console.log(layer.name);           // "My Layer"
+console.log(layer.width);          // 500
+console.log(layer.height);         // 300
+console.log(layer.visible);        // true
+console.log(layer.opacity);        // 255
+console.log(layer.kind);           // "pixel"
+
+// Modify layer properties
+layer.name = 'Renamed Layer';
+layer.opacity = 128;
+layer.visible = false;
+
+// Work with groups
+const group = new Group({
+  name: 'My Group',
+  // ... other properties
+}, undefined, [layer]);
+
+for (const child of group) {
+  console.log(child.name);
+}
+
+// Find layers by name
+const found = group.findByName('My Layer');
 ```
 
 ### Working with Buffers
@@ -109,6 +157,45 @@ Main high-level API class for working with PSD files.
 - `static fromBuffer(buffer: Buffer): PSDImage` - Parse from buffer
 - `info(): PSDInfo` - Get file information
 - `toString(): string` - Get string representation
+
+### Layer
+
+Base class for all layer types. Provides common layer properties and operations.
+
+**Properties:**
+- `name: string` - Layer name (read/write)
+- `kind: string` - Layer type ('pixel', 'group', 'type', etc.)
+- `visible: boolean` - Visibility flag (read/write)
+- `opacity: number` - Opacity 0-255 (read/write)
+- `blendMode: BlendMode` - Blend mode (read/write)
+- `left: number` - Left coordinate (read/write)
+- `top: number` - Top coordinate (read/write)
+- `right: number` - Right coordinate (read-only)
+- `bottom: number` - Bottom coordinate (read-only)
+- `width: number` - Layer width (read-only)
+- `height: number` - Layer height (read-only)
+- `bbox: [number, number, number, number]` - Bounding box [left, top, right, bottom]
+- `offset: [number, number]` - Position [left, top] (read/write)
+- `size: [number, number]` - Dimensions [width, height]
+- `parent: any` - Parent layer or group
+
+**Methods:**
+- `isVisible(): boolean` - Check visibility including parent visibility
+- `isGroup(): boolean` - Check if layer is a group
+- `toString(): string` - String representation
+
+### Layer Types
+
+- **`PixelLayer`** - Regular raster layer with pixel data
+- **`Group`** - Folder/group containing child layers
+  - Additional methods: `findByName(name)`, `descendants()`, `get(index)`
+  - Iterable: `for (const child of group) { ... }`
+- **`TypeLayer`** - Text layer with typography information
+- **`ShapeLayer`** - Vector shape layer
+- **`SmartObjectLayer`** - Embedded or linked smart object
+- **`AdjustmentLayer`** - Non-destructive adjustment
+- **`FillLayer`** - Solid color, gradient, or pattern fill
+
 
 ### Constants
 
